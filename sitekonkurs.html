@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Забота о питомце</title>
+    <style>
+        /* --- Основные стили --- */
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2E7D32;
+            --light: #f4f4f4;
+            --dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        /* --- Хедер и Навигация --- */
+        header {
+            background-color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--secondary); }
+
+        .profile-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        .profile-btn:hover { background-color: var(--secondary); }
+
+        /* --- Плашка с отзывами --- */
+        .reviews-badge {
+            background: #fff3cd;
+            color: #856404;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            border-bottom: 1px solid #ffeeba;
+        }
+        .stars { color: orange; }
+
+        /* --- Контент (Сетка) --- */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        h2 { border-bottom: 2px solid var(--primary); padding-bottom: 10px; display: inline-block; }
+
+        /* Карточки блога */
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 1rem;
+        }
+        .card h3 { margin-top: 0; color: var(--secondary); }
+
+        /* Программа лояльности (Боковая панель) */
+        .loyalty-box {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            position: sticky;
+            top: 20px;
+        }
+        .loyalty-list li { margin-bottom: 10px; }
+
+        /* --- Модальное окно Профиля --- */
+        .modal-overlay {
+            display: none; /* Скрыто по умолчанию */
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 400px;
+            position: relative;
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown { from {transform: translateY(-50px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+        
+        .close-btn {
+            position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer;
+        }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 95%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        
+        .save-btn {
+            width: 100%; background: var(--secondary); color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;
+        }
+
+        /* --- Чат-бот --- */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+        }
+        .chat-toggle {
+            background: var(--secondary);
+            color: white;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .chat-window {
+            display: none;
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 320px;
+            height: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: var(--secondary);
+            color: white;
+            padding: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            background: #f9f9f9;
+        }
+        .message { margin-bottom: 10px; padding: 8px 12px; border-radius: 15px; max-width: 80%; }
+        .bot-msg { background: #e8f5e9; align-self: flex-start; margin-right: auto; }
+        .user-msg { background: var(--primary); color: white; align-self: flex-end; margin-left: auto; text-align: right; }
+        
+        .chat-input-area {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+        .chat-input-area input { flex: 1; padding: 10px; border: none; outline: none; }
+        .chat-input-area button { background: white; border: none; color: var(--secondary); font-weight: bold; cursor: pointer; padding: 0 15px; }
+        
+        .lang-select { font-size: 0.8rem; cursor: pointer; text-decoration: underline; margin-left: 5px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="reviews-badge">
+        <span class="stars">★★★★★</span> 4.9 из 5 на основе 1,200+ отзывов довольных клиентов!
+    </div>
+
+    <header>
+        <div class="logo">🐾 VetCare</div>
+        <button class="profile-btn" onclick="openProfile()">
+            Профиль питомца: <span id="display-name">Аян</span> ✎
+        </button>
+    </header>
+
+    <div class="container">
+        <main>
+            <h2>Блог / Полезные советы</h2>
+            
+            <div class="card">
+                <h3>🐶 Как ухаживать за щенком</h3>
+                <p>Первые дни дома, приучение к пеленке и социализация.</p>
+            </div>
+            
+            <div class="card">
+                <h3>💉 График прививок</h3>
+                <p>Вакцинация — залог здоровья. Узнайте, когда делать первую прививку.</p>
+            </div>
+            
+            <div class="card">
+                <h3>bone Правильное питание</h3>
+                <p>Сухой корм или натуралка? Разбираем сбалансированный рацион для Аяна.</p>
+            </div>
+            
+            <div class="card">
+                <h3>crm Как понять, что питомец болен</h3>
+                <p>Вялость, отказ от еды и другие тревожные симптомы.</p>
+            </div>
+        </main>
+
+        <aside>
+            <div class="loyalty-box">
+                <h2>Программа лояльности</h2>
+                <ul class="loyalty-list">
+                    <li>🎁 <strong>Бонусы за визиты:</strong> Получайте 5% кешбэка баллами.</li>
+                    <li>🏷️ <strong>Скидки:</strong> -10% на ежегодную вакцинацию.</li>
+                    <li>🎂 <strong>Подарок:</strong> Бесплатный осмотр в день рождения питомца!</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeProfile()">&times;</span>
+            <h2>Редактировать профиль</h2>
+            <div class="form-group">
+                <label>Имя питомца:</label>
+                <input type="text" id="petNameInput" value="Аян">
+            </div>
+            <div class="form-group">
+                <label>Порода:</label>
+                <input type="text" placeholder="Например, Овчарка">
+            </div>
+            <div class="form-group">
+                <label>Возраст (лет):</label>
+                <input type="number" value="2">
+            </div>
+            <button class="save-btn" onclick="saveProfile()">Сохранить изменения</button>
+        </div>
+    </div>
+
+    <div class="chat-widget">
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <div>
+                    AI Помощник
+                    <span class="lang-select" onclick="setLang('kz')">KZ</span>
+                    <span class="lang-select" onclick="setLang('ru')">RU</span>
+                    <span class="lang-select" onclick="setLang('en')">EN</span>
+                </div>
+                <span style="cursor:pointer" onclick="toggleChat()">_</span>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-msg">
+                    👋 Привет! Я AI помощник. Я говорю на русском, қазақша и English. Как я могу помочь Аяну?
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Напишите сообщение..." onkeypress="handleEnter(event)">
+                <button onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+        <button class="chat-toggle" onclick="toggleChat()">💬</button>
+    </div>
+
+    <script>
+        // --- Логика Профиля ---
+        let currentDogName = "Аян";
+        const modal = document.getElementById('profileModal');
+        const nameDisplay = document.getElementById('display-name');
+        const nameInput = document.getElementById('petNameInput');
+
+        function openProfile() {
+            modal.style.display = 'flex';
+            nameInput.value = currentDogName; // Загружаем текущее имя
+        }
+
+        function closeProfile() {
+            modal.style.display = 'none';
+        }
+
+        function saveProfile() {
+            const newName = nameInput.value;
+            if (newName.trim() !== "") {
+                currentDogName = newName;
+                nameDisplay.textContent = currentDogName;
+                
+                // Обновляем приветствие в чате для реалистичности
+                addBotMessage(`Имя питомца обновлено на: ${currentDogName}. Чем могу помочь?`);
+                
+                closeProfile();
+            } else {
+                alert("Имя не может быть пустым!");
+            }
+        }
+
+        // Закрытие по клику вне окна
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeProfile();
+            }
+        }
+
+        // --- Логика Чат-бота ---
+        const chatWindow = document.getElementById('chatWindow');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        let currentLang = 'ru'; // ru, kz, en
+
+        function toggleChat() {
+            chatWindow.style.display = (chatWindow.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function setLang(lang) {
+            currentLang = lang;
+            let greeting = "";
+            if(lang === 'kz') greeting = "Сәлем! Мен сізге қалай көмектесе аламын?";
+            if(lang === 'ru') greeting = "Привет! Чем я могу вам помочь?";
+            if(lang === 'en') greeting = "Hello! How can I help you today?";
+            
+            addBotMessage(greeting);
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const text = chatInput.value.trim();
+            if (text === "") return;
+
+            // Добавляем сообщение пользователя
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message user-msg';
+            userDiv.textContent = text;
+            chatMessages.appendChild(userDiv);
+            chatInput.value = "";
+
+            // Скролл вниз
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Имитация задержки ответа AI
+            setTimeout(() => {
+                generateAIResponse(text);
+            }, 800);
+        }
+
+        function addBotMessage(text) {
+            const botDiv = document.createElement('div');
+            botDiv.className = 'message bot-msg';
+            botDiv.textContent = text;
+            chatMessages.appendChild(botDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function generateAIResponse(input) {
+            input = input.toLowerCase();
+            let reply = "";
+
+            // Простая логика определения языка и ответа
+            // Если пользователь пишет на казахском
+            if (/[әіңғүұқөh]/.test(input) || input.includes("сәлем") || input.includes("қалай")) {
+                currentLang = 'kz';
+                if (input.includes("баға") || input.includes("қанша")) reply = "Біздің қызметтердің бағалары сайтта көрсетілген. Вакцинация - 5000 тг басталады.";
+                else if (input.includes("аян")) reply = "Аян - керемет ат! Ол үшін бізде арнайы ұсыныстар бар.";
+                else reply = "Мен сізді түсіндім. Біздің мамандар сізге хабарласады.";
+            }
+            // Если пользователь пишет на английском
+            else if (/[a-z]/.test(input) && !/[а-я]/.test(input)) {
+                currentLang = 'en';
+                if (input.includes("price") || input.includes("cost")) reply = "Vaccination starts from 5000 KZT. Check our Loyalty Program!";
+                else if (input.includes("hello") || input.includes("hi")) reply = "Hello! Is Ayan feeling good today?";
+                else reply = "I am an AI bot. I can help you with appointments and basic info.";
+            }
+            // По умолчанию русский
+            else {
+                currentLang = 'ru';
+                if (input.includes("привет")) reply = `Привет! Как дела у ${currentDogName}?`;
+                else if (input.includes("цена") || input.includes("стоит")) reply = "Цены зависят от услуги. Вакцинация — от 5000 тг. Скидка 10% по программе лояльности!";
+                else if (input.includes("болен") || input.includes("симптомы")) reply = "Если питомец вялый или отказывается от еды, лучше срочно записаться к врачу.";
+                else reply = "Интересный вопрос! Вы можете найти ответ в нашем разделе 'Блог' или позвонить нам.";
+            }
+
+            addBotMessage(reply);
+        }
+    </script>
+</body>
+</html>
